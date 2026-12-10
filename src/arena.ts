@@ -24,6 +24,7 @@ export class Arena {
   private last = 0
   private time = 0
   timeScale = 1
+  speed = 1
   private hitstop = 0
   private invert = 0
   private flash = 0
@@ -96,7 +97,7 @@ export class Arena {
     this.last = now
     let dt = real
     if (this.hitstop > 0) { this.hitstop -= real; dt = 0 }
-    dt *= this.timeScale
+    dt *= this.timeScale * this.speed
     this.update(dt, real)
     this.draw()
     this.raf = requestAnimationFrame(this.loop)
@@ -213,17 +214,17 @@ export class Arena {
     a.x = -200; b.x = W + 200; a.hidden = false; b.hidden = false
     this.cam.follow = false; this.cam.tx = W / 2; this.cam.tz = 1.0
     this.radial = 1
-    await Promise.all([this.dash(0, 560, 520), this.dash(1, 1040, 520)])
+    await Promise.all([this.dash(0, 560, 380), this.dash(1, 1040, 380)])
     this.setPose(a, 'charge'); this.setPose(b, 'charge'); a.aura = 1; b.aura = 1
     this.shake = 14; this.ring(560, 560, this.pal(0).glow, 1.2); this.ring(1040, 560, this.pal(1).glow, 1.2)
-    this.banner = { text: 'READY', t: 0, dur: 800, color: '#fff' }
-    await this.wait(900)
+    this.banner = { text: 'READY', t: 0, dur: 500, color: '#fff' }
+    await this.wait(500)
     a.aura = 0.35; b.aura = 0.35
-    this.banner = { text: 'FIGHT!', t: 0, dur: 900, color: '#ff3d5a' }
+    this.banner = { text: 'FIGHT!', t: 0, dur: 600, color: '#ff3d5a' }
     this.flash = 0.8; this.shake = 24
     this.setPose(a, 'idle'); this.setPose(b, 'idle')
     this.cam.follow = true
-    await this.wait(700)
+    await this.wait(350)
   }
 
   async play(ev: Ev) {
@@ -371,6 +372,17 @@ export class Arena {
       }
       case 'ko': {
         const w = ev.winner, l = (1 - w) as 0 | 1
+        if (ev.decision) {
+          this.applyHp(ev.hp)
+          await this.home()
+          this.banner = { text: 'DECISION', sub: `${this.data[w].name} wins on points`, t: 0, dur: 2200, color: '#ffd23f' }
+          this.flash = 0.5
+          await this.wait(900)
+          this.setPose(this.f[w], 'victory'); this.f[w].aura = 1.2
+          this.cam.follow = false; this.cam.tx = this.f[w].x; this.cam.ty = 500; this.cam.tz = 1.35; this.rays = 1
+          await this.wait(1200)
+          break
+        }
         await this.ultimate(w, ev.finisher, 0, false, null, true)
         const L = this.f[l]
         this.setPose(L, 'down')
@@ -378,9 +390,9 @@ export class Arena {
         this.banner = { text: 'K.O.', t: 0, dur: 2600, color: '#ff3d5a' }
         this.shake = 40; this.flash = 1; this.invert = 200
         this.shards(L.x, GROUND, 24)
-        await this.wait(1100)
+        await this.wait(800)
         this.victory(w)
-        await this.wait(1600)
+        await this.wait(1200)
         break
       }
     }
@@ -388,11 +400,11 @@ export class Arena {
 
   private async ultimate(i: 0 | 1, move: string, dmg: number, evaded: boolean, hp: [number, number] | null, finisher: boolean) {
     const A = this.f[i], D = this.other(i), pal = this.pal(i)
-    this.cutin = { who: i, move, t: 0, dur: 1500 }
+    this.cutin = { who: i, move, t: 0, dur: 1150 }
     this.dim = 0.6; this.tint = pal.main
     this.setPose(A, 'charge'); A.aura = 1.6
     this.cam.follow = false; this.cam.tx = A.x; this.cam.ty = 470; this.cam.tz = 1.5
-    await this.wait(1500)
+    await this.wait(1150)
     this.cam.follow = true
     this.radial = 1
     const target = D.x + A.facing * 160
@@ -813,10 +825,17 @@ export class Arena {
   }
 }
 
+/** Turning points play near full speed; routine beats are compressed so a fight reads in ~20s. */
+const MAJOR = new Set(['ultimate', 'awaken', 'ko', 'counter', 'special'])
 export async function runFight(arena: Arena, events: Ev[], onEvent?: (e: Ev, i: number) => void) {
+  arena.speed = 1.5
   await arena.intro()
   for (let i = 0; i < events.length; i++) {
-    onEvent?.(events[i], i)
-    await arena.play(events[i])
+    const e = events[i]
+    const crit = e.t === 'combo' && e.crit
+    arena.speed = MAJOR.has(e.t) || crit ? 1.35 : 2.6
+    onEvent?.(e, i)
+    await arena.play(e)
   }
+  arena.speed = 1
 }

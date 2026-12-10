@@ -84,7 +84,7 @@ export type Ev =
   | { t: 'special'; a: 0 | 1; move: string; dmg: number; hp: [number, number]; meter: [number, number] }
   | { t: 'ultimate'; a: 0 | 1; move: string; dmg: number; evaded: boolean; hp: [number, number]; meter: [number, number] }
   | { t: 'awaken'; a: 0 | 1; name: string; heal: number; hp: [number, number] }
-  | { t: 'ko'; winner: 0 | 1; finisher: string }
+  | { t: 'ko'; winner: 0 | 1; finisher: string; decision: boolean; hp: [number, number] }
 
 /** Simulate the fight. Seeded randomness with momentum, awakenings and comebacks. */
 export function simulate(fightSeed: string, fs: [Fighter, Fighter]): { events: Ev[]; winner: 0 | 1 } {
@@ -163,8 +163,9 @@ export function simulate(fightSeed: string, fs: [Fighter, Fighter]): { events: E
       momentum[a]++; momentum[d] = 0
     }
   }
-  let winner: 0 | 1 = hp[0] > hp[1] ? 0 : hp[1] > hp[0] ? 1 : (r.chance(0.5) ? 0 : 1)
-  if (hp[0] > 0 && hp[1] > 0) { hp[1 - winner] = 0 } // time-out: judges' decision becomes a finishing blow
-  events.push({ t: 'ko', winner, finisher: fs[winner].ultimate })
+  // Knockout, or at the exchange limit a decision: more HP left wins, the seed breaks exact ties.
+  const decision = hp[0] > 0 && hp[1] > 0
+  const winner: 0 | 1 = hp[0] > hp[1] ? 0 : hp[1] > hp[0] ? 1 : (r.chance(0.5) ? 0 : 1)
+  events.push({ t: 'ko', winner, finisher: fs[winner].ultimate, decision, hp: snap() })
   return { events, winner }
 }
