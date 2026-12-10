@@ -164,7 +164,7 @@ export class Arena {
       this.parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 3, life: 300 + Math.random() * 500, max: 800, size: 1.5 + Math.random() * 3, color: Math.random() < 0.4 ? '#ffffff' : color, kind: 'spark' })
     }
   }
-  shards(x: number, y: number, n: number) {
+  shards(x: number, _y: number, n: number) {
     for (let i = 0; i < n; i++) this.parts.push({ x, y: GROUND, vx: (Math.random() - 0.5) * 16, vy: -6 - Math.random() * 14, life: 900, max: 900, size: 4 + Math.random() * 8, color: '#3a3446', kind: 'shard' })
     for (let i = 0; i < n; i++) this.parts.push({ x: x + (Math.random() - 0.5) * 120, y: GROUND - 10, vx: (Math.random() - 0.5) * 6, vy: -Math.random() * 2, life: 1400, max: 1400, size: 20 + Math.random() * 30, color: 'rgba(180,170,200,.25)', kind: 'smoke' })
   }
