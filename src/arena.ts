@@ -711,9 +711,11 @@ export class Arena {
     c.restore()
     if (tintColor && tintAmt > 0) {
       // hit flash: overlay white on the silhouette area
-      c.globalCompositeOperation = 'source-atop'
-      c.globalAlpha = alpha * tintAmt * 0.6
-      c.fillStyle = tintColor; c.fillRect(-140, -240, 280, 260)
+      c.globalCompositeOperation = 'lighter'
+      c.globalAlpha = alpha * tintAmt * 0.55
+      const hg = c.createRadialGradient(0, -110, 10, 0, -110, 150)
+      hg.addColorStop(0, tintColor); hg.addColorStop(1, 'rgba(255,255,255,0)')
+      c.fillStyle = hg; c.beginPath(); c.ellipse(0, -110, 90, 150, 0, 0, Math.PI * 2); c.fill()
       c.globalCompositeOperation = 'source-over'
     }
     c.restore()

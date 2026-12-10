@@ -99,7 +99,7 @@ export function simulate(fightSeed: string, fs: [Fighter, Fighter]): { events: E
   const edge = (i: 0 | 1) => (ELEMENT_EDGE[fs[i].element] === fs[1 - i].element ? 1.15 : 1)
   const hit = (a: 0 | 1, power: number) => {
     const d = (1 - a) as 0 | 1
-    const raw = (fs[a].atk * power * mult(a) * edge(a)) * r.range(0.8, 1.25)
+    const raw = (fs[a].atk * power * 1.45 * mult(a) * edge(a)) * r.range(0.8, 1.25)
     return Math.max(4, Math.round(raw * (100 / (100 + fs[d].def))))
   }
   const snap = (): [number, number] => [Math.max(0, Math.round(hp[0])), Math.max(0, Math.round(hp[1]))]
