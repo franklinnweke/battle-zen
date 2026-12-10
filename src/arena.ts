@@ -206,6 +206,11 @@ export class Arena {
     await this.tween(ms, (k) => { a.x = lerp(fa, ta, ease(k)); b.x = lerp(fb, tb, ease(k)) })
     this.face()
   }
+  /** Apply a beat's outcome without playing it (used when trimming repeated beats). */
+  applySilently(ev: Ev) {
+    if ('hp' in ev) this.applyHp(ev.hp)
+    if ('meter' in ev) this.applyMeter(ev.meter)
+  }
   private applyHp(hp: [number, number]) { this.f[0].hp = hp[0]; this.f[1].hp = hp[1] }
   private applyMeter(m: [number, number]) { this.f[0].meter = m[0]; this.f[1].meter = m[1] }
 
@@ -827,14 +832,17 @@ export class Arena {
 
 /** Turning points play near full speed; routine beats are compressed so a fight reads in ~20s. */
 const MAJOR = new Set(['ultimate', 'awaken', 'ko', 'counter', 'special'])
+const isMajor = (e: Ev) => MAJOR.has(e.t) || (e.t === 'combo' && e.crit)
 export async function runFight(arena: Arena, events: Ev[], onEvent?: (e: Ev, i: number) => void) {
-  arena.speed = 1.5
+  arena.speed = 1.6
   await arena.intro()
   for (let i = 0; i < events.length; i++) {
     const e = events[i]
-    const crit = e.t === 'combo' && e.crit
-    arena.speed = MAJOR.has(e.t) || crit ? 1.35 : 2.6
     onEvent?.(e, i)
+    // In a run of routine beats, only the last one before a turning point is played.
+    const routineRunContinues = !isMajor(e) && i > 0 && i + 1 < events.length && !isMajor(events[i + 1])
+    if (routineRunContinues) { arena.applySilently(e); continue }
+    arena.speed = isMajor(e) ? 1.6 : 3
     await arena.play(e)
   }
   arena.speed = 1
