@@ -1,0 +1,12 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Bebas Neue", Impact, sans-serif;
+  --font-sans: "Inter", system-ui, sans-serif;
+  --color-ink: #07051a;
+  --color-blood: #ff3d5a;
+  --color-gold: #ffd23f;
+}
+html { background: var(--color-ink); color: #f4f1ea; }
+body { font-family: var(--font-sans); min-height: 100vh; }
+.slash { clip-path: polygon(0 0, 100% 0, 94% 100%, 0 100%); }
