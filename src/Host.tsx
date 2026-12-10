@@ -136,7 +136,7 @@ export default function Host() {
                       {fighters[match!.winner!].name} wins
                     </div>
                     {match!.fight_seed && <div className="text-white/90">{finishLine(simulate(match!.fight_seed, fighters).events, fighters)}</div>}
-                    {crowdUpset && <div className="font-display text-2xl text-gold">Only {winnerShare}% picked {fighters[match!.winner!].name.split(' ')[0]}</div>}
+                    {crowdUpset && <div className="font-display text-2xl text-gold">{winnerPicks === 0 ? 'Nobody' : `Only ${winnerShare}%`} picked {fighters[match!.winner!].name.split(' ')[0]}</div>}
                     <div className="text-white/70">{total ? `${winnerPicks} of ${total} fans called it.` : 'No predictions this round.'}</div>
                   </div>
                   <div className="flex gap-2">
