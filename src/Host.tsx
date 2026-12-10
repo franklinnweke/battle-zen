@@ -110,7 +110,8 @@ export default function Host() {
   const total = c0 + c1
   const done = match?.winner != null && !fighting
   const winnerPicks = done ? preds.filter((p) => p.pick === match!.winner).length : 0
-  const underdog = done && (match!.winner === 0 ? p0 < 0.5 : p0 > 0.5)
+  const winnerShare = total ? Math.round((winnerPicks / total) * 100) : 0
+  const crowdUpset = done && total > 0 && winnerPicks / total < 0.5
 
   return (
     <div className="relative min-h-screen bg-ink">
@@ -132,9 +133,10 @@ export default function Host() {
                   className="absolute inset-x-4 bottom-4 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-black/70 p-4 backdrop-blur">
                   <div>
                     <div className="font-display text-4xl" style={{ color: PALETTE[fighters[match!.winner!].element].glow }}>
-                      {fighters[match!.winner!].name} wins{underdog ? ': upset!' : ''}
+                      {fighters[match!.winner!].name} wins
                     </div>
-                    <div className="text-white/70">{total ? `${winnerPicks} of ${total} fans called it.` : 'No predictions this time.'} {underdog && winnerPicks ? 'Those who backed the underdog, take a bow.' : ''}</div>
+                    {crowdUpset && <div className="font-display text-2xl text-gold">Only {winnerShare}% picked {fighters[match!.winner!].name.split(' ')[0]}</div>}
+                    <div className="text-white/70">{total ? `${winnerPicks} of ${total} fans called it.` : 'No predictions this round.'}</div>
                   </div>
                   <div className="flex gap-2">
                     <button onClick={() => newMatch(match!)} disabled={busy} className="slash bg-gold px-6 py-3 font-display text-2xl text-ink">Rematch</button>
@@ -163,10 +165,14 @@ export default function Host() {
                         <span className="text-xs text-white/50">{(1 / pct).toFixed(2)}x odds</span>
                       </div>
                       <div className="text-xs text-white/50">{f.archetype} · {PALETTE[f.element].label} · {f.title}</div>
-                      <div className="mt-1 h-2 rounded bg-white/10">
-                        <motion.div className="h-2 rounded" style={{ background: PALETTE[f.element].main }} animate={{ width: `${total ? (n / total) * 100 : 0}%` }} />
-                      </div>
-                      <div className="text-xs text-white/60">{n} fan{n === 1 ? '' : 's'}{total ? ` · ${Math.round((n / total) * 100)}%` : ''}</div>
+                      {!open && match && (
+                        <>
+                          <div className="mt-1 h-2 rounded bg-white/10">
+                            <motion.div className="h-2 rounded" style={{ background: PALETTE[f.element].main }} initial={{ width: 0 }} animate={{ width: `${total ? (n / total) * 100 : 0}%` }} transition={{ duration: 0.8 }} />
+                          </div>
+                          <div className="text-xs text-white/60">{total ? `${Math.round((n / total) * 100)}% of the crowd` : '—'}</div>
+                        </>
+                      )}
                     </div>
                   )
                 })}
@@ -174,7 +180,9 @@ export default function Host() {
 
               {open && (
                 <div className="rounded-xl bg-white/[.05] p-4 text-center">
-                  <div className="text-xs uppercase tracking-[.25em] text-white/50">Predictions lock in</div>
+                  <motion.div key={total} initial={{ scale: 1.4 }} animate={{ scale: 1 }} className="font-display text-3xl">{total} pick{total === 1 ? '' : 's'} in</motion.div>
+                  <div className="text-xs text-white/40">Split revealed at the bell</div>
+                  <div className="mt-2 text-xs uppercase tracking-[.25em] text-white/50">Predictions lock in</div>
                   <motion.div key={left} initial={{ scale: 1.3 }} animate={{ scale: 1 }} className="font-display text-7xl text-gold">{left}</motion.div>
                   <button onClick={() => ring(true)} className="slash mt-2 w-full bg-blood py-3 font-display text-3xl">Start now</button>
                   <div className="mt-1 text-xs text-white/40">Works with or without predictions.</div>

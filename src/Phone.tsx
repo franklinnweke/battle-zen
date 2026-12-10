@@ -37,6 +37,7 @@ export default function Phone({ room }: { room: string }) {
           <div className="font-display text-6xl" style={{ color: PALETTE[fighters[match.winner].element].glow }}>{fighters[match.winner].name}</div>
           <div className="mt-4 font-display text-5xl">{mine == null ? 'No pick this time' : mine === match.winner ? 'You called it!' : 'Busted.'}</div>
           <p className="mt-2 text-white/60">{total ? `${preds.filter((p) => p.pick === match.winner).length} of ${total} fans called it.` : ''}</p>
+          {mine != null && mine !== match.winner && <p className="text-white/60">You picked {fighters[mine].name.split(' ')[0]}. {fighters[match.winner].name.split(' ')[0]} won.</p>}
         </div>
       ) : match.fight_seed ? (
         <div className="my-auto">
