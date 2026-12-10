@@ -93,7 +93,7 @@ export class Arena {
   }
 
   private loop = (now: number) => {
-    const real = Math.min(50, now - this.last)
+    const real = Math.min(250, now - this.last)
     this.last = now
     let dt = real
     if (this.hitstop > 0) { this.hitstop -= real; dt = 0 }
