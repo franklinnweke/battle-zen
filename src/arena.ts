@@ -49,7 +49,9 @@ export class Arena {
   private stars: number[][]
   private rocks: { x: number; y: number; s: number; p: number }[]
 
-  constructor(private canvas: HTMLCanvasElement, data: [Fighter, Fighter]) {
+  private canvas: HTMLCanvasElement
+  constructor(canvas: HTMLCanvasElement, data: [Fighter, Fighter]) {
+    this.canvas = canvas
     this.ctx = canvas.getContext('2d')!
     this.data = data
     this.f = [this.mkFs(data[0], 560, 1), this.mkFs(data[1], 1040, -1)]
@@ -495,9 +497,9 @@ export class Arena {
     c.fillStyle = g; c.fillRect(0, 0, W, H)
     if (this.tint) { c.globalAlpha = 0.35; c.fillStyle = this.tint; c.fillRect(0, 0, W, H); c.globalAlpha = 1 }
     const px = (this.cam.x - W / 2) * 0.05
-    for (const [x, y, s, ph] of this.stars) {
+    for (const [x, sy, s, ph] of this.stars) {
       c.globalAlpha = 0.4 + 0.6 * Math.abs(Math.sin(this.time / 900 + ph))
-      c.fillStyle = '#fff'; c.fillRect(x - px, y, s, s)
+      c.fillStyle = '#fff'; c.fillRect(x - px, sy, s, s)
     }
     c.globalAlpha = 1
     // giant moon
