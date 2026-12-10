@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { supabase, useAnonUser, useNow, useRoomMatch, usePredictions, fightersOf } from './lib'
-import { odds, PALETTE } from './sim'
+import { odds, simulate, finishLine, PALETTE } from './sim'
 
 export default function Phone({ room }: { room: string }) {
   const { uid, err } = useAnonUser()
@@ -35,6 +35,7 @@ export default function Phone({ room }: { room: string }) {
         <div className="my-auto">
           <div className="text-xs uppercase tracking-[.3em] text-white/50">Winner</div>
           <div className="font-display text-6xl" style={{ color: PALETTE[fighters[match.winner].element].glow }}>{fighters[match.winner].name}</div>
+          {match.fight_seed && <p className="mt-2 text-white/80">{finishLine(simulate(match.fight_seed, fighters).events, fighters)}</p>}
           <div className="mt-4 font-display text-5xl">{mine == null ? 'No pick this time' : mine === match.winner ? 'You called it!' : 'Busted.'}</div>
           <p className="mt-2 text-white/60">{total ? `${preds.filter((p) => p.pick === match.winner).length} of ${total} fans called it.` : ''}</p>
           {mine != null && mine !== match.winner && <p className="text-white/60">You picked {fighters[mine].name.split(' ')[0]}. {fighters[match.winner].name.split(' ')[0]} won.</p>}

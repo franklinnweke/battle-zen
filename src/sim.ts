@@ -169,3 +169,25 @@ export function simulate(fightSeed: string, fs: [Fighter, Fighter]): { events: E
   events.push({ t: 'ko', winner, finisher: fs[winner].ultimate, decision, hp: snap() })
   return { events, winner }
 }
+
+/** One line explaining how the fight actually ended, read from the event log. */
+export function finishLine(events: Ev[], fs: [Fighter, Fighter]): string {
+  const ko = events[events.length - 1]
+  if (ko.t !== 'ko') return ''
+  const w = ko.winner, l = (1 - w) as 0 | 1
+  const W = fs[w].name.split(' ')[0], L = fs[l].name.split(' ')[0]
+  if (ko.decision) return `No knockout. ${W} took it on points, ${ko.hp[w]} HP to ${ko.hp[l]}.`
+  const awoke = events.some((e) => e.t === 'awaken' && e.a === w)
+  const dodgedUlt = events.some((e) => e.t === 'ultimate' && e.a === l && e.evaded)
+  const last = [...events].reverse().find((e) => e.t !== 'ko' && e.t !== 'awaken')
+  let blow = `${W} put ${L} down.`
+  if (last) {
+    if (last.t === 'combo' && last.a === w) blow = `${W} finished it with ${last.crit ? 'a critical' : /^(8|11|18)$/.test(String(last.hits.length)) ? 'an' : 'a'} ${last.hits.length}-hit ${last.move}.`
+    else if (last.t === 'counter' && last.a === w) blow = `${W} parried and landed the finishing counter.`
+    else if (last.t === 'ultimate' && last.a === w) blow = `${W}'s ${last.move} landed for the knockout.`
+    else if (last.t === 'special' && last.a === w) blow = `${W}'s ${last.move} ended it.`
+    else if (last.t === 'clash' && last.winner === w) blow = `${W} won the final clash.`
+  }
+  const pre = dodgedUlt ? `${W} dodged ${L}'s ultimate. ` : awoke ? `${W} awakened (${fs[w].awakening}). ` : ''
+  return pre + blow
+}

@@ -388,8 +388,16 @@ export class Arena {
           await this.wait(1200)
           break
         }
-        await this.ultimate(w, ev.finisher, 0, false, null, true)
-        const L = this.f[l]
+        // The deciding blow already played; seal it with a held ink frame and the fall.
+        const L = this.f[l], Wf = this.f[w], pal = this.pal(w)
+        this.applyHp(ev.hp)
+        this.cam.follow = false; this.cam.tx = L.x; this.cam.ty = 500; this.cam.tz = 1.6
+        this.timeScale = 0.2
+        this.slash(L.x, 520, pal.hot, -0.7, 520, 26); this.slash(L.x, 520, pal.glow, 0.7, 520, 20)
+        this.setPose(Wf, 'strike2'); this.setPose(L, 'hurt'); L.hurt = 1
+        this.invert = 260; this.hitstop = 320; this.radial = 1
+        await this.wait(120)
+        this.impact(L.x, 520, pal.hot, 2.5)
         this.setPose(L, 'down')
         this.timeScale = 1
         this.banner = { text: 'K.O.', t: 0, dur: 2600, color: '#ff3d5a' }

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import QRCode from 'qrcode'
 import { supabase, useAnonUser, useNow, useRoomMatch, usePredictions, fightersOf, type Match } from './lib'
-import { odds, simulate, PALETTE, type Fighter } from './sim'
+import { odds, simulate, finishLine, PALETTE, type Fighter } from './sim'
 import { Arena, runFight } from './arena'
 
 function useRoom() {
@@ -135,6 +135,7 @@ export default function Host() {
                     <div className="font-display text-4xl" style={{ color: PALETTE[fighters[match!.winner!].element].glow }}>
                       {fighters[match!.winner!].name} wins
                     </div>
+                    {match!.fight_seed && <div className="text-white/90">{finishLine(simulate(match!.fight_seed, fighters).events, fighters)}</div>}
                     {crowdUpset && <div className="font-display text-2xl text-gold">Only {winnerShare}% picked {fighters[match!.winner!].name.split(' ')[0]}</div>}
                     <div className="text-white/70">{total ? `${winnerPicks} of ${total} fans called it.` : 'No predictions this round.'}</div>
                   </div>
